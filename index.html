@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Hunter</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  background: #10131c;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+}
+main { max-width: 900px; margin: auto; }
+h1 { font-size: 30px; }
+.sub { color: #a6aabd; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+.card {
+  background: #202536;
+  border: 1px solid #343b50;
+  padding: 18px;
+  border-radius: 14px;
+}
+.number { font-size: 28px; font-weight: bold; }
+label { display: block; margin: 18px 0 7px; }
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #424b62;
+  background: #202536;
+  color: white;
+  font-size: 15px;
+}
+button {
+  background: #5478ed;
+  border: none;
+  font-weight: bold;
+  margin-top: 12px;
+}
+.job { margin-top: 12px; }
+.small { font-size: 13px; color: #a6aabd; }
+@media(max-width:600px) {
+  .stats { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Job Hunter</h1>
+  <p class="sub">Your personal job-search command center.</p>
+
+  <section class="stats">
+    <div class="card">
+      <div class="number" id="total">3</div>
+      <div class="small">Jobs found</div>
+    </div>
+    <div class="card">
+      <div class="number" id="saved">0</div>
+      <div class="small">Saved jobs</div>
+    </div>
+    <div class="card">
+      <div class="number" id="applied">0</div>
+      <div class="small">Applications tracked</div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Find opportunities</h2>
+    <label for="search">Job title or keyword</label>
+    <input id="search" placeholder="Cook, cashier, McDonald's...">
+
+    <label for="type">Employment type</label>
+    <select id="type">
+      <option value="all">Part-time or full-time</option>
+      <option value="Part-time">Part-time</option>
+      <option value="Full-time">Full-time</option>
+    </select>
+
+    <button onclick="filterJobs()">Search listings</button>
+  </div>
+
+  <h2>Job listings</h2>
+  <div id="jobs"></div>
+</main>
+
+<script>
+const listings = [
+ {title:"Restaurant Crew Member",company:"Example Restaurant",type:"Part-time",location:"Vancouver, WA"},
+ {title:"Kitchen Assistant",company:"Example Kitchen",type:"Full-time",location:"Portland, OR"},
+ {title:"Cashier",company:"Example Store",type:"Part-time",location:"Vancouver, WA"}
+];
+
+let saved = 0;
+let applied = 0;
+
+function showJobs(items) {
+ document.getElementById("jobs").innerHTML = items.map((job,i) => `
+  <div class="card job">
+   <h3>${job.title}</h3>
+   <p>${job.company}</p>
+   <p class="small">${job.location} · ${job.type}</p>
+   <button onclick="saveJob()">Save job</button>
+  </div>
+ `).join("");
+ document.getElementById("total").textContent = items.length;
+}
+
+function saveJob() {
+ saved++;
+ document.getElementById("saved").textContent = saved;
+}
+
+function filterJobs() {
+ const term = document.getElementById("search").value.toLowerCase();
+ const type = document.getElementById("type").value;
+ const results = listings.filter(job =>
+  (job.title.toLowerCase().includes(term) ||
+   job.company.toLowerCase().includes(term)) &&
+  (type === "all" || job.type === type)
+ );
+ showJobs(results);
+}
+
+showJobs(listings);
+</script>
+</body>
+</html>
