@@ -1,135 +1,180 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Hunter</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 24px;
-  background: #10131c;
-  color: #f5f5f5;
-  font-family: Arial, sans-serif;
-}
-main { max-width: 900px; margin: auto; }
-h1 { font-size: 30px; }
-.sub { color: #a6aabd; }
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
-  margin: 24px 0;
-}
-.card {
-  background: #202536;
-  border: 1px solid #343b50;
-  padding: 18px;
-  border-radius: 14px;
-}
-.number { font-size: 28px; font-weight: bold; }
-label { display: block; margin: 18px 0 7px; }
-input, select, button {
-  width: 100%;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #424b62;
-  background: #202536;
-  color: white;
-  font-size: 15px;
-}
-button {
-  background: #5478ed;
-  border: none;
-  font-weight: bold;
-  margin-top: 12px;
-}
-.job { margin-top: 12px; }
-.small { font-size: 13px; color: #a6aabd; }
-@media(max-width:600px) {
-  .stats { grid-template-columns: 1fr; }
-}
+body{font-family:Arial,sans-serif;background:#f3f5f8;color:#172033;margin:0;padding:18px}
+main{max-width:850px;margin:auto}
+section{background:white;padding:16px;margin:14px 0;border:1px solid #ddd;border-radius:12px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:11px;margin:5px 0 12px;border:1px solid #bbb;border-radius:7px;font-size:16px}
+button{background:#2457d6;color:white;border:0;padding:11px;border-radius:7px;font-size:15px;margin:4px;cursor:pointer}
+.secondary{background:#e8edf5;color:#172033}
+.danger{background:#a92d3a}
+.job{border-top:1px solid #ddd;padding:14px 0}
+small{color:#667085}
+.goal{background:#172033;color:white;padding:15px;border-radius:10px}
 </style>
 </head>
 <body>
 <main>
-  <h1>Job Hunter</h1>
-  <p class="sub">Your personal job-search command center.</p>
+<h1>Job Hunter</h1>
+<p>Find jobs. Apply. Track results.</p>
 
-  <section class="stats">
-    <div class="card">
-      <div class="number" id="total">3</div>
-      <div class="small">Jobs found</div>
-    </div>
-    <div class="card">
-      <div class="number" id="saved">0</div>
-      <div class="small">Saved jobs</div>
-    </div>
-    <div class="card">
-      <div class="number" id="applied">0</div>
-      <div class="small">Applications tracked</div>
-    </div>
-  </section>
+<div class="goal">
+<h2 id="count">0 / 3 applications today</h2>
+Daily application goal
+</div>
 
-  <div class="card">
-    <h2>Find opportunities</h2>
-    <label for="search">Job title or keyword</label>
-    <input id="search" placeholder="Cook, cashier, McDonald's...">
+<section>
+<h2>Find jobs</h2>
+<label>Job type</label>
+<input id="role" value="entry level crew member">
+<label>Location</label>
+<input id="location" value="Vancouver, WA">
+<button onclick="searchJobs()">Search jobs</button>
+</section>
 
-    <label for="type">Employment type</label>
-    <select id="type">
-      <option value="all">Part-time or full-time</option>
-      <option value="Part-time">Part-time</option>
-      <option value="Full-time">Full-time</option>
-    </select>
+<section>
+<h2>Add a job</h2>
+<form id="form">
+<input id="title" placeholder="Job title" required>
+<input id="company" placeholder="Company" required>
+<input id="place" placeholder="Location" value="Vancouver, WA">
+<input id="url" type="url" placeholder="Application link">
+<textarea id="notes" placeholder="Notes"></textarea>
+<button type="submit">Add job</button>
+</form>
+</section>
 
-    <button onclick="filterJobs()">Search listings</button>
-  </div>
+<section>
+<h2>My applications</h2>
+<div id="jobs">No jobs added yet.</div>
+</section>
 
-  <h2>Job listings</h2>
-  <div id="jobs"></div>
-</main>
+<section>
+<h2>Upcoming interviews</h2>
+<div id="interviews">No interviews scheduled.</div>
+</section>
 
 <script>
-const listings = [
- {title:"Restaurant Crew Member",company:"Example Restaurant",type:"Part-time",location:"Vancouver, WA"},
- {title:"Kitchen Assistant",company:"Example Kitchen",type:"Full-time",location:"Portland, OR"},
- {title:"Cashier",company:"Example Store",type:"Part-time",location:"Vancouver, WA"}
-];
+const KEY="jobHunterCheckpoint1";
+let jobs=JSON.parse(localStorage.getItem(KEY)||"[]");
 
-let saved = 0;
-let applied = 0;
-
-function showJobs(items) {
- document.getElementById("jobs").innerHTML = items.map((job,i) => `
-  <div class="card job">
-   <h3>${job.title}</h3>
-   <p>${job.company}</p>
-   <p class="small">${job.location} · ${job.type}</p>
-   <button onclick="saveJob()">Save job</button>
-  </div>
- `).join("");
- document.getElementById("total").textContent = items.length;
+function save(){
+localStorage.setItem(KEY,JSON.stringify(jobs));
+render();
 }
 
-function saveJob() {
- saved++;
- document.getElementById("saved").textContent = saved;
+function searchJobs(){
+let q=document.getElementById("role").value;
+let l=document.getElementById("location").value;
+window.open("https://www.indeed.com/jobs?q="+encodeURIComponent(q)+"&l="+encodeURIComponent(l),"_blank");
 }
 
-function filterJobs() {
- const term = document.getElementById("search").value.toLowerCase();
- const type = document.getElementById("type").value;
- const results = listings.filter(job =>
-  (job.title.toLowerCase().includes(term) ||
-   job.company.toLowerCase().includes(term)) &&
-  (type === "all" || job.type === type)
- );
- showJobs(results);
+document.getElementById("form").addEventListener("submit",function(e){
+e.preventDefault();
+jobs.unshift({
+id:Date.now(),
+title:title.value,
+company:company.value,
+location:place.value,
+url:url.value,
+notes:notes.value,
+status:"Saved"
+});
+this.reset();
+place.value="Vancouver, WA";
+save();
+});
+
+function render(){
+let today=new Date().toLocaleDateString();
+let count=jobs.filter(j=>j.status==="Applied"&&j.appliedDate===today).length;
+document.getElementById("count").textContent=count+" / 3 applications today";
+
+let list=document.getElementById("jobs");
+list.innerHTML=jobs.length?"":"No jobs added yet.";
+
+jobs.forEach(j=>{
+let item=document.createElement("div");
+item.className="job";
+let heading=document.createElement("h3");
+heading.textContent=j.title+" — "+j.company;
+item.appendChild(heading);
+
+let info=document.createElement("p");
+info.textContent=j.location+" | "+j.status;
+item.appendChild(info);
+
+if(j.url){
+let a=document.createElement("a");
+a.href=j.url;
+a.target="_blank";
+a.rel="noopener noreferrer";
+a.textContent="Open application";
+item.appendChild(a);
 }
 
-showJobs(listings);
+if(j.status==="Saved"){
+let b=document.createElement("button");
+b.textContent="Mark ready";
+b.onclick=()=>{j.status="Ready";save()};
+item.appendChild(b);
+}
+
+if(j.status==="Ready"){
+let b=document.createElement("button");
+b.textContent="Mark submitted";
+b.onclick=()=>{
+if(confirm("Did you actually submit this application on the employer's website?")){
+j.status="Applied";
+j.appliedDate=new Date().toLocaleDateString();
+j.submittedAt=new Date().toLocaleString();
+j.confirmation=prompt("Confirmation number or note (optional):")||"";
+save();
+}
+};
+item.appendChild(b);
+}
+
+if(j.status==="Applied"){
+let b=document.createElement("button");
+b.textContent="Add interview";
+b.onclick=()=>{
+let when=prompt("Enter interview date and time:");
+if(when){
+j.status="Interview";
+j.interview=when;
+save();
+}
+};
+item.appendChild(b);
+}
+
+if(j.status==="Interview"){
+let p=document.createElement("p");
+p.textContent="Interview: "+j.interview;
+item.appendChild(p);
+}
+
+let del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+del.onclick=()=>{jobs=jobs.filter(x=>x.id!==j.id);save()};
+item.appendChild(del);
+list.appendChild(item);
+});
+
+let upcoming=jobs.filter(j=>j.status==="Interview");
+document.getElementById("interviews").textContent=
+upcoming.length?upcoming.map(j=>j.company+": "+j.interview).join(" | "):"No interviews scheduled.";
+}
+
+render();
 </script>
+</main>
 </body>
 </html>
