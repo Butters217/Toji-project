@@ -66,6 +66,17 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 <p class="muted">Your personal employment mission starts here. Your profile, preferences, and progress will be organized in one place.</p>
 </div>
 
+<div class="card">
+  <h2>Backend connection</h2>
+  <span id="backendStatus" class="status">Checking connection...</span>
+  <p class="muted" id="backendDescription">
+    Connecting to Jobinator API.
+  </p>
+  <button class="secondary" onclick="checkBackend()">
+    Check connection
+  </button>
+</div>
+
 <div class="grid">
 <div class="tile">
 <strong id="jobTotal">0</strong>
@@ -281,6 +292,38 @@ document.getElementById("mission").addEventListener("change",e=>{
  showMessage("Mission preference saved.");
 });
 
+async function checkBackend() {
+  const status = document.getElementById("backendStatus");
+  const description = document.getElementById("backendDescription");
+
+  status.textContent = "Checking...";
+  description.textContent = "Contacting Jobinator API.";
+
+  try {
+    const response = await fetch(
+      "https://jobinator-api.josephgutierrez217.workers.dev/health"
+    );
+
+    if (!response.ok) {
+      throw new Error("Server returned " + response.status);
+    }
+
+    const result = await response.json();
+
+    if (result.success && result.status === "healthy") {
+      status.textContent = "CONNECTED";
+      description.textContent = "Jobinator backend is online.";
+    } else {
+      throw new Error("Unexpected API response");
+    }
+
+  } catch (error) {
+    status.textContent = "OFFLINE";
+    description.textContent = "Could not connect to Jobinator API.";
+    console.error("Backend connection error:", error);
+  }
+}
+
 function render(){
  const p=data.profile;
  const complete=!!(p.name&&p.email&&p.experience);
@@ -302,6 +345,7 @@ function resetData(){
 
 loadProfile();
 render();
+checkBackend();
 </script>
 </body>
 </html>
