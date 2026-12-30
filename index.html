@@ -45,7 +45,6 @@ button{
 }
 
 button:disabled{opacity:.5;cursor:not-allowed}
-
 button.primary{background:#6379f5;color:white}
 button.secondary{background:#303d51;color:white}
 button.green{background:#248c68;color:white}
@@ -116,6 +115,11 @@ textarea{resize:vertical}
  font-size:12px;
 }
 
+.pending{
+ background:#423a27;
+ color:#f0d28a;
+}
+
 .job-description{
  max-height:130px;
  overflow-y:auto;
@@ -161,6 +165,7 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 <button class="tab primary" data-page="home">Home</button>
 <button class="tab secondary" data-page="profile">My Profile</button>
 <button class="tab secondary" data-page="jobs">Jobs</button>
+<button class="tab secondary" data-page="applications">Applications</button>
 <button class="tab secondary" data-page="agent">Agent</button>
 <button class="tab secondary" data-page="settings">Settings</button>
 </nav>
@@ -172,10 +177,10 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 <section id="home" class="active">
 
 <div class="card">
-<span class="status">JOBINATOR VERSION 0.2</span>
+<span class="status">JOBINATOR VERSION 0.3</span>
 <h2 style="margin-top:14px">Welcome to Jobinator.</h2>
 <p class="muted">
-Your personal employment mission starts here.
+Your personal employment assistant.
 Find opportunities, review listings, and organize your job search.
 </p>
 </div>
@@ -200,7 +205,7 @@ Find opportunities, review listings, and organize your job search.
 
 <div class="tile">
 <strong id="applicationTotal">0</strong>
-<span class="muted">Applications</span>
+<span class="muted">Applications queued</span>
 </div>
 
 <div class="tile">
@@ -228,10 +233,11 @@ Set up my profile →
 <div class="card">
 <h2>Development progress</h2>
 <p class="muted">
-Live job searching and manual job screening are connected.
-AI screening and background automation are still in development.
+Live job searching, manual screening, and the application queue are connected.
+AI application preparation and browser automation are still in development.
 </p>
 <span class="status">Live job search connected</span>
+<span class="status">Application queue connected</span>
 </div>
 
 </section>
@@ -343,6 +349,53 @@ Search for jobs
 
 </section>
 
+<!-- APPLICATION QUEUE -->
+
+<section id="applications">
+
+<div class="card">
+<h2>Application Queue</h2>
+
+<p class="muted">
+Every job you mark YAY is added here automatically.
+This is where the future AI application agent will pick up approved jobs.
+</p>
+
+<div class="grid">
+<div class="tile">
+<strong id="queueTotal">0</strong>
+<span class="muted">Total queued</span>
+</div>
+
+<div class="tile">
+<strong id="queuePending">0</strong>
+<span class="muted">Pending</span>
+</div>
+</div>
+
+<hr>
+
+<span class="status pending">AI preparation not connected yet</span>
+
+<p class="muted">
+Your approved listings are saved and ready for the next development stage.
+The queue does not automatically open websites, fill out applications, or submit anything yet.
+</p>
+</div>
+
+<div id="applicationQueue">
+
+<div class="card">
+<h3>Your queue is empty.</h3>
+<p class="muted">
+Mark a job YAY in the Jobs tab to add it here.
+</p>
+</div>
+
+</div>
+
+</section>
+
 <!-- AGENT -->
 
 <section id="agent">
@@ -388,6 +441,17 @@ They do not yet launch an autonomous background AI process.
 
 </div>
 
+<div class="card">
+<h2>Application agent</h2>
+<p class="muted">
+The application queue is now connected to your YAY decisions.
+The next stage is connecting an AI model and browser automation to process queued applications.
+</p>
+<button class="primary" onclick="showPage('applications')">
+View application queue →
+</button>
+</div>
+
 </section>
 
 <!-- SETTINGS -->
@@ -401,7 +465,7 @@ They do not yet launch an autonomous background AI process.
 <h3>Storage</h3>
 
 <p class="muted">
-Your profile and decisions are saved in this browser on this device.
+Your profile, decisions, and application queue are saved in this browser on this device.
 They are not yet synchronized through a cloud database.
 </p>
 
@@ -409,7 +473,7 @@ They are not yet synchronized through a cloud database.
 
 <h3>Project information</h3>
 <p class="muted">Jobinator — Personal AI Employment Assistant</p>
-<p class="muted">Version 0.2 — Live job search foundation</p>
+<p class="muted">Version 0.3 — Application queue foundation</p>
 
 <hr>
 
@@ -447,7 +511,7 @@ let data={
  interviews:[]
 };
 
-// Restore previously saved information.
+// RESTORE SAVED INFORMATION
 
 try{
  const saved=JSON.parse(localStorage.getItem(KEY));
@@ -460,7 +524,7 @@ try{
  console.error("Could not restore saved data:",error);
 }
 
-// Make sure older saved data has all required arrays.
+// ENSURE REQUIRED DATA EXISTS
 
 if(!data.profile)data.profile={};
 if(!Array.isArray(data.jobs))data.jobs=[];
@@ -469,6 +533,42 @@ if(!Array.isArray(data.applications))data.applications=[];
 if(!Array.isArray(data.interviews))data.interviews=[];
 
 let liveJobs=[];
+
+// APPLICATION QUEUE HELPERS
+
+function getApplication(jobId){
+
+ return data.applications.find(application=>
+  String(application.jobId)===String(jobId)
+ );
+
+}
+
+function addToApplicationQueue(job){
+
+ const existing=getApplication(job.id);
+
+ if(existing){
+  return false;
+ }
+
+ data.applications.push({
+  jobId:String(job.id),
+  job:job,
+  status:"Pending",
+  createdAt:new Date().toISOString(),
+  updatedAt:new Date().toISOString()
+ });
+
+ return true;
+
+}
+
+// MIGRATE PREVIOUS YAY JOBS INTO THE QUEUE
+
+data.jobs.forEach(job=>{
+ addToApplicationQueue(job);
+});
 
 // SAVE DATA
 
@@ -488,9 +588,7 @@ function save(){
 
 function showMessage(message){
 
- const el=document.getElementById("message");
-
- el.textContent=message;
+ document.getElementById("message").textContent=message;
 
 }
 
@@ -511,6 +609,10 @@ function showPage(page){
  });
 
  render();
+
+ if(page==="applications"){
+  displayApplicationQueue();
+ }
 
 }
 
@@ -876,7 +978,9 @@ function markJob(id,decision){
 
   data.jobs.push(job);
 
-  showMessage("Job saved to your YAY list!");
+  addToApplicationQueue(job);
+
+  showMessage("YAY saved! Job added to your application queue.");
 
  }else if(decision==="nope"){
 
@@ -893,6 +997,97 @@ function markJob(id,decision){
  save();
 
  displayJobs();
+
+}
+
+// APPLICATION QUEUE DISPLAY
+
+function displayApplicationQueue(){
+
+ const container=document.getElementById("applicationQueue");
+
+ document.getElementById("queueTotal").textContent=
+  data.applications.length;
+
+ document.getElementById("queuePending").textContent=
+  data.applications.filter(application=>
+   application.status==="Pending"
+  ).length;
+
+ if(!data.applications.length){
+
+  container.innerHTML=`
+   <div class="card">
+    <h3>Your queue is empty.</h3>
+    <p class="muted">
+     Mark a job YAY in the Jobs tab to add it here.
+    </p>
+   </div>
+  `;
+
+  return;
+
+ }
+
+ container.innerHTML=data.applications.map(application=>{
+
+  const job=application.job||{};
+
+  const validURL=(()=>{
+
+   try{
+    const parsed=new URL(job.url);
+    return parsed.protocol==="https:"?escapeHTML(parsed.href):"";
+   }catch(error){
+    return "";
+   }
+
+  })();
+
+  const created=application.createdAt
+   ?new Date(application.createdAt).toLocaleDateString()
+   :"Date unavailable";
+
+  return`
+
+   <div class="card">
+
+    <span class="status pending">
+     ${escapeHTML(application.status||"Pending")}
+    </span>
+
+    <h3 style="margin-top:12px">
+     ${escapeHTML(job.title||"Job listing")}
+    </h3>
+
+    <p class="muted">${escapeHTML(job.company||"Unknown company")}</p>
+
+    <p class="muted">${escapeHTML(job.location||"Location unavailable")}</p>
+
+    <p class="muted">Added to queue: ${escapeHTML(created)}</p>
+
+    ${
+     validURL
+      ?`<p><a class="job-link" href="${validURL}" target="_blank" rel="noopener noreferrer">Open employer listing ↗</a></p>`
+      :""
+    }
+
+    <hr>
+
+    <p class="muted">
+     <strong>Application progress</strong>
+    </p>
+
+    <p class="muted">
+     This job is saved and waiting for the AI application agent.
+     Application preparation has not started.
+    </p>
+
+   </div>
+
+  `;
+
+ }).join("");
 
 }
 
@@ -918,6 +1113,15 @@ function render(){
  document.getElementById("applicationTotal").textContent=data.applications.length;
 
  document.getElementById("interviewTotal").textContent=data.interviews.length;
+
+ document.getElementById("yayTotal").textContent=data.jobs.length;
+
+ document.getElementById("queueTotal").textContent=data.applications.length;
+
+ document.getElementById("queuePending").textContent=
+  data.applications.filter(application=>
+   application.status==="Pending"
+  ).length;
 
  document.getElementById("agentState").textContent=data.agent;
 
@@ -952,6 +1156,8 @@ function resetData(){
 loadProfile();
 
 render();
+
+displayApplicationQueue();
 
 checkBackend();
 
