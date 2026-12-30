@@ -6,42 +6,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10151f">
 <title>Jobinator</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#10151f;color:#f2f5fa;font-family:Arial,sans-serif}
-header{padding:22px 20px;background:#171f2c;border-bottom:1px solid #303b4d}
+
+body{
+ margin:0;
+ background:#10151f;
+ color:#f2f5fa;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ padding:22px 20px;
+ background:#171f2c;
+ border-bottom:1px solid #303b4d;
+}
+
 header h1{margin:0;font-size:28px}
 header p{margin:6px 0 0;color:#9ba9bb;font-size:13px}
-nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#141b27}
+
+nav{
+ display:flex;
+ gap:8px;
+ padding:12px;
+ overflow-x:auto;
+ background:#141b27;
+}
+
 nav button{white-space:nowrap;background:#273246;color:#cbd5e3}
-button{border:0;border-radius:10px;padding:12px 15px;font-weight:bold;cursor:pointer}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:12px 15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
 button.primary{background:#6379f5;color:white}
 button.secondary{background:#303d51;color:white}
 button.green{background:#248c68;color:white}
 button.red{background:#873e4b;color:white}
+
 main{max-width:760px;margin:auto;padding:16px}
+
 section{display:none}
 section.active{display:block}
-.card{background:#1b2533;border:1px solid #344154;border-radius:15px;padding:18px;margin-bottom:14px}
+
+.card{
+ background:#1b2533;
+ border:1px solid #344154;
+ border-radius:15px;
+ padding:18px;
+ margin-bottom:14px;
+ overflow-wrap:anywhere;
+}
+
 h2{font-size:20px;margin:0 0 12px}
 h3{font-size:16px;margin:0 0 8px}
+
 .muted{color:#9ba9bb;font-size:13px;line-height:1.5}
-.stat{font-size:30px;font-weight:bold;color:#8ca2ff}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+
 .tile{background:#222e40;padding:14px;border-radius:12px}
 .tile strong{display:block;font-size:20px;margin-bottom:5px}
-label{display:block;color:#bac6d6;font-size:13px;margin:12px 0 5px}
-input,textarea,select{width:100%;background:#111a27;border:1px solid #405069;color:white;border-radius:9px;padding:12px;font-size:15px}
+
+label{
+ display:block;
+ color:#bac6d6;
+ font-size:13px;
+ margin:12px 0 5px;
+}
+
+input,textarea,select{
+ width:100%;
+ background:#111a27;
+ border:1px solid #405069;
+ color:white;
+ border-radius:9px;
+ padding:12px;
+ font-size:15px;
+}
+
 textarea{resize:vertical}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+.actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:14px;
+}
+
 .actions button{flex:1}
-.status{display:inline-block;background:#263b37;color:#91e4bd;padding:6px 10px;border-radius:20px;font-size:12px}
+
+.status{
+ display:inline-block;
+ background:#263b37;
+ color:#91e4bd;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:12px;
+}
+
+.job-description{
+ max-height:130px;
+ overflow-y:auto;
+ white-space:pre-wrap;
+}
+
+.job-link{color:#9aafff;text-decoration:none}
+.job-link:hover{text-decoration:underline}
+
+.job-decision{
+ display:inline-block;
+ padding:5px 9px;
+ border-radius:7px;
+ font-size:12px;
+ font-weight:bold;
+ margin-top:8px;
+}
+
+.decision-yay{background:#263b37;color:#91e4bd}
+.decision-nope{background:#472b34;color:#f0a3b0}
+
 hr{border:0;border-top:1px solid #344154;margin:16px 0}
+
 #message{color:#91e4bd;font-size:13px;min-height:20px}
+
 footer{text-align:center;padding:25px;color:#728096;font-size:12px}
-@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}main{padding:12px}}
+
+@media(max-width:420px){
+ .grid{grid-template-columns:1fr 1fr}
+ main{padding:12px}
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -59,37 +167,47 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 
 <main>
 
+<!-- HOME -->
+
 <section id="home" class="active">
+
 <div class="card">
-<span class="status">FOUNDATION VERSION</span>
+<span class="status">JOBINATOR VERSION 0.2</span>
 <h2 style="margin-top:14px">Welcome to Jobinator.</h2>
-<p class="muted">Your personal employment mission starts here. Your profile, preferences, and progress will be organized in one place.</p>
+<p class="muted">
+Your personal employment mission starts here.
+Find opportunities, review listings, and organize your job search.
+</p>
 </div>
 
 <div class="card">
-  <h2>Backend connection</h2>
-  <span id="backendStatus" class="status">Checking connection...</span>
-  <p class="muted" id="backendDescription">
-    Connecting to Jobinator API.
-  </p>
-  <button class="secondary" onclick="checkBackend()">
-    Check connection
-  </button>
+<h2>Backend connection</h2>
+<span id="backendStatus" class="status">Checking connection...</span>
+<p class="muted" id="backendDescription">Connecting to Jobinator API.</p>
+<button class="secondary" onclick="checkBackend()">Check connection</button>
 </div>
 
 <div class="grid">
 <div class="tile">
 <strong id="jobTotal">0</strong>
-<span class="muted">Saved jobs</span>
+<span class="muted">YAY jobs</span>
 </div>
+
+<div class="tile">
+<strong id="nopeTotal">0</strong>
+<span class="muted">NOPE jobs</span>
+</div>
+
 <div class="tile">
 <strong id="applicationTotal">0</strong>
 <span class="muted">Applications</span>
 </div>
+
 <div class="tile">
 <strong id="interviewTotal">0</strong>
 <span class="muted">Interviews</span>
 </div>
+
 <div class="tile">
 <strong id="profileStatus">Incomplete</strong>
 <span class="muted">Profile status</span>
@@ -98,26 +216,40 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 
 <div class="card" style="margin-top:14px">
 <h2>Mission status</h2>
-<h3 id="missionStatus">Not started</h3>
-<p class="muted" id="missionDescription">Your employment profile is ready to be set up.</p>
-<button class="primary" onclick="showPage('profile')">Set up my profile →</button>
+<h3 id="missionStatus">Paused</h3>
+<p class="muted" id="missionDescription">
+Your employment profile is ready to be set up.
+</p>
+<button class="primary" onclick="showPage('profile')">
+Set up my profile →
+</button>
 </div>
 
 <div class="card">
 <h2>Development progress</h2>
-<p class="muted">We're building the foundation before connecting the AI and job-search engine.</p>
-<div class="status">Part 1 — Foundation</div>
-<hr>
-<p class="muted">Next: saved employment information, backend, and AI integration.</p>
+<p class="muted">
+Live job searching and manual job screening are connected.
+AI screening and background automation are still in development.
+</p>
+<span class="status">Live job search connected</span>
 </div>
+
 </section>
 
+<!-- PROFILE -->
+
 <section id="profile">
+
 <div class="card">
 <h2>Employment profile</h2>
-<p class="muted">This information will eventually help the AI understand which jobs you qualify for. Nothing here is sent to employers by this prototype.</p>
+
+<p class="muted">
+Your saved information will help Jobinator evaluate future employment opportunities.
+This prototype does not send your profile to employers.
+</p>
 
 <form id="profileForm">
+
 <label>Full name</label>
 <input id="name" autocomplete="name">
 
@@ -158,194 +290,672 @@ footer{text-align:center;padding:25px;color:#728096;font-size:12px}
 <textarea id="extra" rows="3" placeholder="Availability, skills, preferences..."></textarea>
 
 <button class="primary" type="submit">Save employment profile</button>
+
 </form>
 </div>
+
 </section>
+
+<!-- JOBS -->
 
 <section id="jobs">
+
 <div class="card">
-<h2>Job dashboard</h2>
-<p class="muted">This is where screened job opportunities will appear once the discovery engine is connected.</p>
+<h2>Live Job Dashboard</h2>
+
+<p class="muted">
+Search real employment opportunities using the connected Adzuna job-search API.
+</p>
+
+<label>What kind of job?</label>
+<input id="jobSearch" value="retail" placeholder="Retail, warehouse, mechanic...">
+
+<label>Search location</label>
+<input id="jobLocation" value="Vancouver, WA">
+
+<button id="searchButton" class="primary" style="width:100%;margin-top:14px" onclick="searchJobs()">
+Search for jobs
+</button>
+
+<p id="jobSearchStatus" class="muted">Ready to search.</p>
+</div>
+
 <div class="grid">
-<div class="tile"><strong>YAY</strong><span class="muted">Approved jobs</span></div>
-<div class="tile"><strong>NOPE</strong><span class="muted">Skipped jobs</span></div>
+
+<div class="tile">
+<strong id="yayTotal">0</strong>
+<span class="muted">YAY jobs</span>
 </div>
-<hr>
-<h3>No live job feed connected yet.</h3>
-<p class="muted">We will connect real listings and AI screening in a later development block. No sample jobs are being presented as real opportunities.</p>
+
+<div class="tile">
+<strong id="nopeTotal">0</strong>
+<span class="muted">NOPE jobs</span>
 </div>
+
+</div>
+
+<div id="jobResults" style="margin-top:14px">
+<div class="card">
+<h3>Your job listings will appear here.</h3>
+<p class="muted">Run a search to find opportunities.</p>
+</div>
+</div>
+
 </section>
 
+<!-- AGENT -->
+
 <section id="agent">
+
 <div class="card">
+
 <h2>Agent control center</h2>
-<p class="muted">Control panel for the future employment agent.</p>
+
+<p class="muted">
+Control panel for the future employment agent.
+</p>
+
 <div class="tile">
 <span class="muted">Current state</span>
 <h2 id="agentState" style="margin-top:8px">Paused</h2>
-<p class="muted" id="agentDescription">No background tasks are running.</p>
+<p class="muted" id="agentDescription">
+No background tasks are running.
+</p>
 </div>
+
 <div class="actions">
 <button class="green" onclick="setAgent('Active')">Start</button>
 <button class="secondary" onclick="setAgent('Paused')">Pause</button>
 <button class="red" onclick="setAgent('Stopped')">Stop</button>
 </div>
+
 <hr>
+
 <h3>Mission settings</h3>
+
 <label>Current mission</label>
+
 <select id="mission">
 <option>Find employment</option>
 <option>Find better employment</option>
 <option>Explore opportunities</option>
 </select>
-<p class="muted">These controls currently save your intended state only. They do not start a real AI agent or perform background searches yet.</p>
+
+<p class="muted">
+The Start, Pause, and Stop buttons currently save your intended agent state.
+They do not yet launch an autonomous background AI process.
+</p>
+
 </div>
+
 </section>
 
+<!-- SETTINGS -->
+
 <section id="settings">
+
 <div class="card">
+
 <h2>Settings</h2>
+
 <h3>Storage</h3>
-<p class="muted">This foundation stores information in this browser on this device. It is not yet a cloud database and will not automatically synchronize between devices.</p>
+
+<p class="muted">
+Your profile and decisions are saved in this browser on this device.
+They are not yet synchronized through a cloud database.
+</p>
+
 <hr>
+
 <h3>Project information</h3>
 <p class="muted">Jobinator — Personal AI Employment Assistant</p>
-<p class="muted">Version 0.1 — Foundation</p>
+<p class="muted">Version 0.2 — Live job search foundation</p>
+
 <hr>
+
 <h3>Reset local data</h3>
-<p class="muted">Only use this if you deliberately want to erase your saved profile and settings on this browser.</p>
+
+<p class="muted">
+Only use this if you deliberately want to erase your saved profile and settings.
+</p>
+
 <button class="red" onclick="resetData()">Reset local data</button>
+
 </div>
+
 </section>
 
 <div id="message"></div>
+
 </main>
 
 <footer>JOBINATOR · BUILT FOR THE NEXT OPPORTUNITY</footer>
 
 <script>
+
 const KEY="jobinatorFoundation01";
+
+const API="https://jobinator-api.josephgutierrez217.workers.dev";
 
 let data={
  profile:{},
  agent:"Paused",
  mission:"Find employment",
  jobs:[],
+ skippedJobs:[],
  applications:[],
  interviews:[]
 };
 
+// Restore previously saved information.
+
 try{
  const saved=JSON.parse(localStorage.getItem(KEY));
- if(saved)data={...data,...saved};
-}catch(e){}
+
+ if(saved){
+  data={...data,...saved};
+ }
+
+}catch(error){
+ console.error("Could not restore saved data:",error);
+}
+
+// Make sure older saved data has all required arrays.
+
+if(!data.profile)data.profile={};
+if(!Array.isArray(data.jobs))data.jobs=[];
+if(!Array.isArray(data.skippedJobs))data.skippedJobs=[];
+if(!Array.isArray(data.applications))data.applications=[];
+if(!Array.isArray(data.interviews))data.interviews=[];
+
+let liveJobs=[];
+
+// SAVE DATA
 
 function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
- render();
+
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  render();
+ }catch(error){
+  showMessage("Could not save data in this browser.");
+  console.error(error);
+ }
+
 }
 
-function showMessage(t){
+// MESSAGE
+
+function showMessage(message){
+
  const el=document.getElementById("message");
- el.textContent=t;
- setTimeout(()=>el.textContent="",3000);
+
+ el.textContent=message;
+
 }
+
+// PAGE NAVIGATION
 
 function showPage(page){
- document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
- document.getElementById(page).classList.add("active");
- document.querySelectorAll(".tab").forEach(b=>{
-  b.className="tab "+(b.dataset.page===page?"primary":"secondary");
+
+ document.querySelectorAll("main section").forEach(section=>{
+  section.classList.remove("active");
  });
+
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".tab").forEach(button=>{
+  button.className="tab "+(
+   button.dataset.page===page?"primary":"secondary"
+  );
+ });
+
  render();
+
 }
 
-document.querySelectorAll(".tab").forEach(b=>{
- b.addEventListener("click",()=>showPage(b.dataset.page));
+document.querySelectorAll(".tab").forEach(button=>{
+ button.addEventListener("click",()=>{
+  showPage(button.dataset.page);
+ });
 });
 
-const fields=["name","email","phone","area","experience","certifications","transport","license","interests","extra"];
+// PROFILE
+
+const fields=[
+ "name",
+ "email",
+ "phone",
+ "area",
+ "experience",
+ "certifications",
+ "transport",
+ "license",
+ "interests",
+ "extra"
+];
 
 function loadProfile(){
+
  fields.forEach(id=>{
-  document.getElementById(id).value=data.profile[id]??document.getElementById(id).value;
+
+  const element=document.getElementById(id);
+
+  element.value=data.profile[id]??element.value;
+
  });
+
  document.getElementById("mission").value=data.mission;
+
 }
 
-document.getElementById("profileForm").addEventListener("submit",e=>{
- e.preventDefault();
- fields.forEach(id=>data.profile[id]=document.getElementById(id).value);
+document.getElementById("profileForm").addEventListener("submit",event=>{
+
+ event.preventDefault();
+
+ fields.forEach(id=>{
+  data.profile[id]=document.getElementById(id).value;
+ });
+
  save();
+
  showMessage("Employment profile saved!");
+
 });
+
+// AGENT SETTINGS
 
 function setAgent(state){
+
  data.agent=state;
+
  save();
+
  showMessage("Agent state saved: "+state);
+
 }
 
-document.getElementById("mission").addEventListener("change",e=>{
- data.mission=e.target.value;
+document.getElementById("mission").addEventListener("change",event=>{
+
+ data.mission=event.target.value;
+
  save();
+
  showMessage("Mission preference saved.");
+
 });
 
-async function checkBackend() {
-  const status = document.getElementById("backendStatus");
-  const description = document.getElementById("backendDescription");
+// BACKEND CONNECTION
 
-  status.textContent = "Checking...";
-  description.textContent = "Contacting Jobinator API.";
+async function checkBackend(){
 
-  try {
-    const response = await fetch(
-      "https://jobinator-api.josephgutierrez217.workers.dev/health"
-    );
+ const status=document.getElementById("backendStatus");
+ const description=document.getElementById("backendDescription");
 
-    if (!response.ok) {
-      throw new Error("Server returned " + response.status);
-    }
+ status.textContent="Checking...";
+ description.textContent="Contacting Jobinator API.";
 
-    const result = await response.json();
+ try{
 
-    if (result.success && result.status === "healthy") {
-      status.textContent = "CONNECTED";
-      description.textContent = "Jobinator backend is online.";
-    } else {
-      throw new Error("Unexpected API response");
-    }
+  const response=await fetch(API+"/health");
 
-  } catch (error) {
-    status.textContent = "OFFLINE";
-    description.textContent = "Could not connect to Jobinator API.";
-    console.error("Backend connection error:", error);
+  if(!response.ok){
+   throw new Error("Server returned "+response.status);
   }
+
+  const result=await response.json();
+
+  if(result.success&&result.status==="healthy"){
+
+   status.textContent="CONNECTED";
+   description.textContent="Jobinator backend is online.";
+
+  }else{
+
+   throw new Error("Unexpected API response");
+
+  }
+
+ }catch(error){
+
+  status.textContent="OFFLINE";
+  description.textContent="Could not connect to Jobinator API.";
+
+  console.error("Backend connection error:",error);
+
+ }
+
 }
+
+// SAFE HTML TEXT
+
+function escapeHTML(value){
+
+ return String(value??"").replace(/[&<>"']/g,char=>({
+
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+
+ })[char]);
+
+}
+
+// JOB SEARCH
+
+async function searchJobs(){
+
+ const query=document.getElementById("jobSearch").value.trim();
+ const location=document.getElementById("jobLocation").value.trim();
+
+ const status=document.getElementById("jobSearchStatus");
+ const results=document.getElementById("jobResults");
+ const button=document.getElementById("searchButton");
+
+ if(!query||!location){
+
+  status.textContent="Enter a job type and location first.";
+
+  return;
+
+ }
+
+ button.disabled=true;
+ button.textContent="Searching...";
+
+ status.textContent="Searching Adzuna for real listings...";
+
+ results.innerHTML="";
+
+ try{
+
+  const url=new URL(API+"/jobs");
+
+  url.searchParams.set("what",query);
+  url.searchParams.set("where",location);
+
+  const response=await fetch(url.toString());
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+
+   throw new Error(result.error||"Job search failed.");
+
+  }
+
+  liveJobs=Array.isArray(result.jobs)?result.jobs:[];
+
+  status.textContent=
+   "Found "+(result.count??liveJobs.length)+
+   " matching listings. Showing "+liveJobs.length+".";
+
+  displayJobs();
+
+ }catch(error){
+
+  status.textContent="Job search failed: "+error.message;
+
+  results.innerHTML=`
+   <div class="card">
+    <h3>Unable to load jobs.</h3>
+    <p class="muted">${escapeHTML(error.message)}</p>
+    <p class="muted">Check your connection and try again.</p>
+   </div>
+  `;
+
+  console.error("Job search error:",error);
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Search for jobs";
+
+ }
+
+}
+
+// CHECK WHETHER A JOB HAS BEEN REVIEWED
+
+function getDecision(job){
+
+ const id=String(job.id);
+
+ if(data.jobs.some(item=>String(item.id)===id)){
+  return "yay";
+ }
+
+ if(data.skippedJobs.some(item=>String(item.id)===id)){
+  return "nope";
+ }
+
+ return null;
+
+}
+
+// DISPLAY JOBS
+
+function displayJobs(){
+
+ const results=document.getElementById("jobResults");
+
+ document.getElementById("yayTotal").textContent=data.jobs.length;
+ document.getElementById("nopeTotal").textContent=data.skippedJobs.length;
+
+ if(!liveJobs.length){
+
+  results.innerHTML=`
+   <div class="card">
+    <h3>No listings found.</h3>
+    <p class="muted">Try another job type or location.</p>
+   </div>
+  `;
+
+  return;
+
+ }
+
+ results.innerHTML=liveJobs.map(job=>{
+
+  const salary=job.salaryMin||job.salaryMax
+   ?`
+    <p class="muted">
+     Estimated salary:
+     ${job.salaryMin?"$"+Number(job.salaryMin).toLocaleString():"N/A"}
+     –
+     ${job.salaryMax?"$"+Number(job.salaryMax).toLocaleString():"N/A"}
+    </p>
+   `
+   :"";
+
+  const description=job.description||"No description provided.";
+
+  const validURL=(()=>{
+
+   try{
+    const parsed=new URL(job.url);
+    return parsed.protocol==="https:"?escapeHTML(parsed.href):"";
+   }catch(error){
+    return "";
+   }
+
+  })();
+
+  const decision=getDecision(job);
+
+  let decisionHTML="";
+
+  if(decision==="yay"){
+
+   decisionHTML=`<span class="job-decision decision-yay">YAY — Saved</span>`;
+
+  }else if(decision==="nope"){
+
+   decisionHTML=`<span class="job-decision decision-nope">NOPE — Skipped</span>`;
+
+  }
+
+  const buttons=decision
+   ?""
+   :`
+    <div class="actions">
+     <button class="green" data-job-id="${escapeHTML(job.id)}" data-decision="yay">
+      YAY
+     </button>
+
+     <button class="red" data-job-id="${escapeHTML(job.id)}" data-decision="nope">
+      NOPE
+     </button>
+    </div>
+   `;
+
+  return`
+
+   <div class="card">
+
+    <h3>${escapeHTML(job.title)}</h3>
+
+    <p class="muted">${escapeHTML(job.company)}</p>
+
+    <p class="muted">${escapeHTML(job.location)}</p>
+
+    ${salary}
+
+    <p class="muted job-description">${escapeHTML(description)}</p>
+
+    ${
+     validURL
+      ?`<p><a class="job-link" href="${validURL}" target="_blank" rel="noopener noreferrer">View original listing ↗</a></p>`
+      :""
+    }
+
+    ${decisionHTML}
+
+    ${buttons}
+
+   </div>
+
+  `;
+
+ }).join("");
+
+}
+
+// YAY / NOPE BUTTONS
+
+document.getElementById("jobResults").addEventListener("click",event=>{
+
+ const button=event.target.closest("button[data-job-id]");
+
+ if(!button)return;
+
+ markJob(
+  button.dataset.jobId,
+  button.dataset.decision
+ );
+
+});
+
+function markJob(id,decision){
+
+ const job=liveJobs.find(item=>String(item.id)===String(id));
+
+ if(!job)return;
+
+ if(getDecision(job)){
+
+  showMessage("You've already reviewed this job.");
+
+  return;
+
+ }
+
+ if(decision==="yay"){
+
+  data.jobs.push(job);
+
+  showMessage("Job saved to your YAY list!");
+
+ }else if(decision==="nope"){
+
+  data.skippedJobs.push(job);
+
+  showMessage("Job marked NOPE.");
+
+ }else{
+
+  return;
+
+ }
+
+ save();
+
+ displayJobs();
+
+}
+
+// MAIN DASHBOARD
 
 function render(){
- const p=data.profile;
- const complete=!!(p.name&&p.email&&p.experience);
- document.getElementById("profileStatus").textContent=complete?"Saved":"Incomplete";
+
+ const profile=data.profile;
+
+ const complete=!!(
+  profile.name&&
+  profile.email&&
+  profile.experience
+ );
+
+ document.getElementById("profileStatus").textContent=
+  complete?"Saved":"Incomplete";
+
  document.getElementById("jobTotal").textContent=data.jobs.length;
+
+ document.getElementById("nopeTotal").textContent=data.skippedJobs.length;
+
  document.getElementById("applicationTotal").textContent=data.applications.length;
+
  document.getElementById("interviewTotal").textContent=data.interviews.length;
+
  document.getElementById("agentState").textContent=data.agent;
+
  document.getElementById("missionStatus").textContent=data.agent;
- document.getElementById("missionDescription").textContent=data.agent==="Active"?"The agent is marked active in your saved settings. No real background task is connected yet.":"Your agent is not running background tasks.";
- document.getElementById("agentDescription").textContent="Saved state: "+data.agent+". Background automation will be connected later.";
+
+ document.getElementById("missionDescription").textContent=
+  data.agent==="Active"
+   ?"Agent marked active. Background automation is not connected yet."
+   :"Your agent is not running background tasks.";
+
+ document.getElementById("agentDescription").textContent=
+  "Saved state: "+data.agent+". Background automation will be connected later.";
+
 }
+
+// RESET
 
 function resetData(){
- if(!confirm("Erase your saved Jobinator foundation data from this browser?"))return;
+
+ if(!confirm("Erase your saved Jobinator foundation data from this browser?")){
+  return;
+ }
+
  localStorage.removeItem(KEY);
+
  location.reload();
+
 }
 
+// STARTUP
+
 loadProfile();
+
 render();
+
 checkBackend();
+
 </script>
+
 </body>
 </html>
